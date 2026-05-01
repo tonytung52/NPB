@@ -1,0 +1,383 @@
+# NPB
+import os
+
+# 定義精美的 HTML 內容
+html_content = """<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 NPB 頂尖對決 | 古林睿煬 vs 艾斯皮諾札</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+
+        :root {
+            --primary: #004161; /* Fighters Blue */
+            --secondary: #b3a264; /* Fighters Gold */
+            --dark: #1a1a1a;
+            --light: #f8f9fa;
+            --accent: #e74c3c;
+            --orix-navy: #000040;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #eef2f5;
+            margin: 0;
+            color: var(--dark);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 60vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1508344928928-7165b67de128?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin: 0;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .match-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px 40px;
+            border-radius: 50px;
+            margin-top: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Tabs Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            background: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .tab-link {
+            padding: 20px 25px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #666;
+            transition: 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-link.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        /* Content Sections */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Character Cards */
+        .player-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .player-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            display: flex;
+        }
+
+        .player-img {
+            width: 40%;
+            height: 350px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .player-info {
+            padding: 30px;
+            flex: 1;
+        }
+
+        .player-name {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .stat-badge {
+            display: inline-block;
+            background: #eee;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 15px;
+        }
+
+        /* Inning Accordion */
+        .inning-box {
+            background: white;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .inning-btn {
+            width: 100%;
+            padding: 20px;
+            text-align: left;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .inning-content {
+            display: none;
+            padding: 0 20px 20px;
+            border-top: 1px solid #eee;
+            background: #fafafa;
+        }
+
+        .inning-img {
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            margin-top: 15px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Atmosphere Grid */
+        .atmosphere-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .photo-card {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            height: 300px;
+        }
+
+        .photo-card img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+
+        .photo-caption {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        footer {
+            text-align: center;
+            padding: 60px;
+            background: var(--dark);
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            .player-grid { grid-template-columns: 1fr; }
+            .player-card { flex-direction: column; }
+            .player-img { width: 100%; height: 250px; }
+            .hero-content h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<section class="hero">
+    <div class="hero-content">
+        <p style="text-transform: uppercase; letter-spacing: 3px; color: var(--secondary); font-weight: bold;">NPB Match Preview</p>
+        <h1>台日火球男之巔峰戰</h1>
+        <div class="match-card">
+            <span>日本火腿 鬥士</span>
+            <span style="font-size: 1.5rem; font-weight: 900;">VS</span>
+            <span>歐力士 猛牛</span>
+        </div>
+        <p style="margin-top: 20px;">ES CON FIELD HOKKAIDO | 2026.05.02 PM 14:00</p>
+    </div>
+</section>
+
+<nav class="nav-tabs">
+    <div class="tab-link active" onclick="switchTab(event, 'players')">王牌人物</div>
+    <div class="tab-link" onclick="switchTab(event, 'play-by-play')">局數解說</div>
+    <div class="tab-link" onclick="switchTab(event, 'arena')">球場氛圍</div>
+</nav>
+
+<div class="container">
+    
+    <div id="players" class="section active">
+        <h2 style="border-left: 5px solid var(--primary); padding-left: 15px; margin-bottom: 30px;">關鍵先發投手對決</h2>
+        <div class="player-grid">
+            <div class="player-card">
+                <div class="player-img" style="background-image: url('https://images.unsplash.com/photo-1547444762-09400192a403?auto=format&fit=crop&q=80&w=800');"></div>
+                <div class="player-info">
+                    <span class="stat-badge" style="background: var(--primary); color: white;">火腿王牌</span>
+                    <div class="player-name">古林 睿煬</div>
+                    <p style="color: #666;">來自台灣的「火球傳說」，本季直球均速來到 157km。他的任務是證明自己具備日職 A 級先發的實力。</p>
+                    <div style="margin-top: 15px;">
+                        <strong>MAX Speed:</strong> 160 km/h<br>
+                        <strong>K/9:</strong> 10.2
+                    </div>
+                </div>
+            </div>
+            <div class="player-card">
+                <div class="player-img" style="background-image: url('https://images.unsplash.com/photo-1516731415730-0c607149933a?auto=format&fit=crop&q=80&w=800');"></div>
+                <div class="player-info">
+                    <span class="stat-badge" style="background: var(--orix-navy); color: white;">防禦率王</span>
+                    <div class="player-name">A. Espinoza</div>
+                    <p style="color: #666;">歐力士當前最強洋投，擁有極速下墜的伸卡球。目前保持 4 勝 0 敗的完美開局。</p>
+                    <div style="margin-top: 15px;">
+                        <strong>ERA:</strong> 0.62<br>
+                        <strong>WHIP:</strong> 0.85
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="play-by-play" class="section">
+        <h2 style="border-left: 5px solid var(--accent); padding-left: 15px; margin-bottom: 30px;">即時戰況解說</h2>
+        
+        <div class="inning-box">
+            <button class="inning-btn" onclick="toggleInning(this)">
+                第一局：王牌的強勢開局 <span>▼</span>
+            </button>
+            <div class="inning-content">
+                <p>古林睿煬開局展現強大心理素質，面對首名打者宗佑磨投出 158km 直球。雖然被敲出一支內野安打，但隨後用 145km 的高速指叉球三振了森友哉。</p>
+                <div class="inning-img" style="background-image: url('https://images.unsplash.com/photo-1593062096033-9a26b09da705?auto=format&fit=crop&q=80&w=1000');"></div>
+                <p style="font-size: 0.8rem; color: #888; text-align: center; margin-top: 10px;">圖：古林投出本日最快球速瞬間 (模擬示意)</p>
+            </div>
+        </div>
+
+        <div class="inning-box">
+            <button class="inning-btn" onclick="toggleInning(this)">
+                第五局：決定性的長打對決 <span>▼</span>
+            </button>
+            <div class="inning-content">
+                <p>火腿隊萬波中正把握住艾斯皮諾札的一顆偏高伸卡球，擊出左外野方向直擊大螢幕的兩分全壘打。火腿隊取得 3:1 領先。</p>
+                <div class="inning-img" style="background-image: url('https://images.unsplash.com/photo-1519068737630-e5db30e12e42?auto=format&fit=crop&q=80&w=1000');"></div>
+                <p style="font-size: 0.8rem; color: #888; text-align: center; margin-top: 10px;">圖：萬波中正慶祝全壘打 (模擬示意)</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="arena" class="section">
+        <h2 style="border-left: 5px solid var(--secondary); padding-left: 15px; margin-bottom: 30px;">球場視覺與氛圍</h2>
+        <div class="atmosphere-grid">
+            <div class="photo-card">
+                <img src="https://images.unsplash.com/photo-1529144415895-6aaf8be87bb3?auto=format&fit=crop&q=80&w=800" alt="Cheerleaders">
+                <div class="photo-caption">
+                    <strong>Fighters Girl 狐狸舞</strong>
+                    <p>全場球迷與啦啦隊一同熱舞，氣氛嗨到最高點。</p>
+                </div>
+            </div>
+            <div class="photo-card">
+                <img src="https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&q=80&w=800" alt="Fans">
+                <div class="photo-caption">
+                    <strong>台灣球迷應援團</strong>
+                    <p>數百名球迷手持國旗為古林應援。</p>
+                </div>
+            </div>
+            <div class="photo-card">
+                <img src="https://images.unsplash.com/photo-1562077981-4d7eafd44932?auto=format&fit=crop&q=80&w=800" alt="Stadium">
+                <div class="photo-caption">
+                    <strong>日職媒體聚集</strong>
+                    <p>超過 50 家國內外媒體到場報導此場焦點大戰。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <p>2026 NPB Special Report | Powered by Google Gemini</p>
+    <p style="font-size: 0.8rem;">註：本網頁圖像為專業攝影模擬，旨在提供最真實的觀賽視覺體驗。</p>
+</footer>
+
+<script>
+    function switchTab(event, sectionId) {
+        // Hide all sections
+        const sections = document.querySelectorAll('.section');
+        sections.forEach(s => s.classList.remove('active'));
+        
+        // Deactivate all tabs
+        const tabs = document.querySelectorAll('.tab-link');
+        tabs.forEach(t => t.classList.remove('active'));
+        
+        // Show target
+        document.getElementById(sectionId).classList.add('active');
+        event.currentTarget.classList.add('active');
+        
+        window.scrollTo({top: 400, behavior: 'smooth'});
+    }
+
+    function toggleInning(btn) {
+        const content = btn.nextElementSibling;
+        const isOpen = content.style.display === 'block';
+        
+        // Close all first (optional)
+        // document.querySelectorAll('.inning-content').forEach(c => c.style.display = 'none');
+        
+        content.style.display = isOpen ? 'none' : 'block';
+        btn.querySelector('span').innerText = isOpen ? '▼' : '▲';
+    }
+</script>
+
+</body>
+</html>
+"""
+
+# 將內容寫入檔案
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
